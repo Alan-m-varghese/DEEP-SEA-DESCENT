@@ -10,20 +10,15 @@
 html,body{width:100%;height:100%;overflow:hidden;background:#000;}
 canvas{display:block;position:fixed;inset:0;}
 
-/* Pressure vignette overlay */
 #pressure-overlay{
   position:fixed;inset:0;pointer-events:none;z-index:5;
   background:radial-gradient(ellipse 55% 55% at 50% 50%, transparent 30%, rgba(0,0,0,0) 100%);
   transition:background 0.4s;
 }
-
-/* CRT scanlines */
 #scanlines{
   position:fixed;inset:0;pointer-events:none;z-index:6;
   background:repeating-linear-gradient(180deg,transparent 0,transparent 3px,rgba(0,0,0,.05) 3px,rgba(0,0,0,.05) 4px);
 }
-
-/* Zone banner (center) */
 #zone-banner{
   position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
   font-family:'Orbitron',monospace;font-size:clamp(14px,2.5vw,28px);
@@ -33,13 +28,11 @@ canvas{display:block;position:fixed;inset:0;}
 }
 #zone-banner.show{animation:zoneFade 3.2s ease-in-out forwards;}
 @keyframes zoneFade{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(.8) letterSpacing:0;}
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.8);}
   18%{opacity:1;transform:translate(-50%,-50%) scale(1.02);}
   72%{opacity:1;}
   100%{opacity:0;transform:translate(-50%,-50%) scale(1.06);}
 }
-
-/* Warning text */
 #warning{
   position:fixed;top:34%;left:50%;transform:translateX(-50%);
   font-family:'Orbitron',monospace;font-size:clamp(10px,1.7vw,18px);
@@ -50,7 +43,6 @@ canvas{display:block;position:fixed;inset:0;}
 #warning.show{animation:warnAnim 2.2s ease-in-out forwards;}
 @keyframes warnAnim{0%,100%{opacity:0;}18%,78%{opacity:1;}50%{opacity:.5;}}
 
-/* HUD */
 #hud{
   position:fixed;inset:0;pointer-events:none;z-index:15;
   display:flex;flex-direction:column;justify-content:space-between;
@@ -67,8 +59,6 @@ canvas{display:block;position:fixed;inset:0;}
   color:#00eeff;text-shadow:0 0 10px rgba(0,210,255,.7);line-height:1;
 }
 .hunit{font-family:'Orbitron',monospace;font-size:9px;letter-spacing:3px;color:rgba(0,200,220,.35);margin-left:2px;}
-
-/* Hull icons */
 #hull-row{display:flex;gap:7px;margin-top:5px;justify-content:center;}
 .hull-pip{
   width:26px;height:13px;border:1.5px solid rgba(0,220,255,.55);
@@ -82,15 +72,11 @@ canvas{display:block;position:fixed;inset:0;}
 }
 .hull-pip.empty{background:rgba(255,20,20,.07);border-color:rgba(255,30,30,.28);}
 .hull-pip.empty::before{background:rgba(255,30,30,.28);}
-
-/* Zone indicator small */
 #zone-small{
   font-family:'Orbitron',monospace;font-size:7.5px;letter-spacing:5px;
   color:rgba(0,200,220,.28);text-align:center;margin-top:5px;
   transition:color 1.2s;
 }
-
-/* Pressure bar */
 #pbar-wrap{width:100%;height:3px;background:rgba(255,255,255,.06);border-radius:2px;margin-bottom:5px;}
 #pbar{height:100%;width:0%;border-radius:2px;
   background:linear-gradient(90deg,#0077ff,#00ffee);
@@ -100,8 +86,6 @@ canvas{display:block;position:fixed;inset:0;}
   font-family:'Orbitron',monospace;font-size:7px;letter-spacing:5px;
   color:rgba(0,200,220,.3);text-align:right;transition:color .5s;
 }
-
-/* Screens */
 .screen{
   position:fixed;inset:0;z-index:50;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -110,7 +94,6 @@ canvas{display:block;position:fixed;inset:0;}
 .screen.hide{opacity:0;pointer-events:none;}
 #sc-start{background:radial-gradient(ellipse at 50% 85%,#001e3a 0%,#000408 65%);}
 #sc-over{background:radial-gradient(ellipse at 50% 50%,#1a0300 0%,#000000 65%);}
-
 .stitle{
   font-family:'Orbitron',monospace;font-weight:900;
   font-size:clamp(34px,6.5vw,82px);letter-spacing:.09em;line-height:1.0;
@@ -144,8 +127,6 @@ canvas{display:block;position:fixed;inset:0;}
   color:rgba(0,200,255,.38);margin-bottom:5px;}
 #go-best{font-family:'Orbitron',monospace;font-size:8px;letter-spacing:5px;
   color:rgba(0,200,255,.22);margin-bottom:32px;}
-
-/* Depth milestone */
 #milestone{
   position:fixed;left:50%;top:44%;transform:translateX(-50%);
   font-family:'Orbitron',monospace;font-weight:700;
@@ -182,7 +163,7 @@ canvas{display:block;position:fixed;inset:0;}
     </div>
     <div class="hcard">
       <span class="hlbl">Depth</span>
-      <span class="hval" id="v-depth">0</span><span class="hunit">m</span>
+      <span class="hval" id="v-depth">0</span><span class="hunit" id="v-unit">m</span>
       <div id="zone-small">SUNLIT ZONE</div>
     </div>
     <div class="hcard">
@@ -204,8 +185,8 @@ canvas{display:block;position:fixed;inset:0;}
   <div class="shint">
     W A S D · ARROW KEYS · STEER SUB<br>
     DODGE CREATURES · SURVIVE THE PRESSURE<br>
-    COLLECT RELIC ORBS · RELIEF PRESSURE<br>
-    MOBILE: TOUCH LEFT / RIGHT / UP / DOWN
+    COLLECT CYAN ORBS · RELIEVE PRESSURE<br>
+    MOBILE: TOUCH &amp; DRAG LEFT / RIGHT / UP / DOWN
   </div>
 </div>
 
@@ -221,9 +202,6 @@ canvas{display:block;position:fixed;inset:0;}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 'use strict';
-/* ═══════════════════════════════════════════════════════════════
-   DEEP SEA DESCENT  — Endless underwater survival · Three.js r128
- ═══════════════════════════════════════════════════════════════ */
 
 // ── ZONE DATA ─────────────────────────────────────────────────
 const ZONES = [
@@ -233,7 +211,7 @@ const ZONES = [
   { name:'ABYSSAL ZONE',  depthM:3500, fogColor:new THREE.Color(0x000208), fogD:.027,  ambCol:new THREE.Color(0x020408), ambI:.18, pRate:.038, warnText:'⚠⚠ EXTREME DEPTH' },
   { name:'HADAL ZONE',    depthM:7000, fogColor:new THREE.Color(0x000002), fogD:.038,  ambCol:new THREE.Color(0x010102), ambI:.1,  pRate:.058, warnText:'⚠⚠⚠ LEVIATHAN TERRITORY' },
 ];
-const ZONE_Z = [0, -40, -120, -350, -700]; // world units (10m per unit)
+const ZONE_Z = [0, -40, -120, -350, -700];
 
 // ── CONSTANTS ──────────────────────────────────────────────────
 const BASE_DESCENT = 7, MAX_DESCENT = 24;
@@ -268,7 +246,7 @@ scene.add(headSpot.target);
 const fillPt = new THREE.PointLight(0x002244, 1.2, 18);
 scene.add(fillPt);
 
-// ── BACKGROUND PLANE (gradient sky-to-abyss) ─────────────────
+// ── BACKGROUND SPHERE ─────────────────────────────────────────
 scene.add(new THREE.Mesh(
   new THREE.SphereGeometry(240, 10, 7),
   new THREE.ShaderMaterial({
@@ -291,13 +269,14 @@ scene.add(new THREE.Mesh(
 ));
 
 // ── SUBMARINE MODEL ───────────────────────────────────────────
+// FIX: propGroup is now a child of sub group so it moves with the sub
 function buildSub(){
   const g = new THREE.Group();
   const hullM = new THREE.MeshLambertMaterial({color:0x1a3a4c,emissive:0x020608});
   const darkM = new THREE.MeshLambertMaterial({color:0x0d2230,emissive:0x010304});
   const trimM = new THREE.MeshLambertMaterial({color:0x2a5068,emissive:0x040a0e});
 
-  // Hull cylinder
+  // Hull
   const hull = new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,8.8,16), hullM);
   hull.rotation.x = Math.PI/2; g.add(hull);
 
@@ -309,11 +288,10 @@ function buildSub(){
   const stern = new THREE.Mesh(new THREE.SphereGeometry(1.15,16,10,0,Math.PI*2,0,Math.PI*.5),hullM);
   stern.rotation.x = Math.PI/2; stern.position.z = 4.4; g.add(stern);
 
-  // Conning tower (sail)
+  // Conning tower
   const sail = new THREE.Mesh(new THREE.BoxGeometry(.88,1.85,2.5),darkM);
   sail.position.set(0,1.48,-.38); g.add(sail);
 
-  // Sail fairings
   const sfL = new THREE.Mesh(new THREE.BoxGeometry(.1,.8,2.5),trimM);
   sfL.position.set(-.48,1.8,-.38); g.add(sfL);
   const sfR = new THREE.Mesh(new THREE.BoxGeometry(.1,.8,2.5),trimM);
@@ -348,20 +326,20 @@ function buildSub(){
     new THREE.MeshLambertMaterial({color:0x3a6070}));
   propHub.position.z=4.7; g.add(propHub);
 
-  // Propeller blades (stored separately for spin)
+  // FIX: propGroup is now a child of the main sub group
   const propGroup=new THREE.Group();
-  propGroup.position.z=4.7;
+  propGroup.position.set(0,0,4.7);
   const bladeM=new THREE.MeshLambertMaterial({color:0x4a7888});
   for(let i=0;i<4;i++){
     const blade=new THREE.Mesh(new THREE.BoxGeometry(.1,.95,.25),bladeM);
     const ang=(i/4)*Math.PI*2;
     blade.position.set(Math.sin(ang)*.55, Math.cos(ang)*.55, 0);
-    blade.rotation.z=ang; g.add(blade);
-    propGroup.add(blade.clone());
+    blade.rotation.z=ang;
+    propGroup.add(blade);
   }
-  scene.add(propGroup); // separate from sub group so we can spin
+  g.add(propGroup);
 
-  // Portholes (emissive glow)
+  // Portholes
   const portM=new THREE.MeshBasicMaterial({color:0x66aadd});
   for(let i=0;i<4;i++){
     for(const s of[-1,1]){
@@ -372,19 +350,19 @@ function buildSub(){
   }
 
   // Running lights
-  const rLM=new THREE.MeshBasicMaterial({color:0xff2200});
-  const gLM=new THREE.MeshBasicMaterial({color:0x00ff55});
-  const rL=new THREE.Mesh(new THREE.SphereGeometry(.13,6,4),rLM);
+  const rL=new THREE.Mesh(new THREE.SphereGeometry(.13,6,4),
+    new THREE.MeshBasicMaterial({color:0xff2200}));
   rL.position.set(-1.22,0,-4.2); g.add(rL);
-  const gL=new THREE.Mesh(new THREE.SphereGeometry(.13,6,4),gLM);
+  const gL=new THREE.Mesh(new THREE.SphereGeometry(.13,6,4),
+    new THREE.MeshBasicMaterial({color:0x00ff55}));
   gL.position.set(1.22,0,-4.2); g.add(gL);
 
-  // Headlight (bow)
-  const headM=new THREE.MeshBasicMaterial({color:0xffffff});
-  const head=new THREE.Mesh(new THREE.CircleGeometry(.28,10),headM);
+  // Headlight face
+  const head=new THREE.Mesh(new THREE.CircleGeometry(.28,10),
+    new THREE.MeshBasicMaterial({color:0xffffff}));
   head.position.z=-4.5; g.add(head);
 
-  // Searchlight cone (volumetric-like)
+  // Searchlight cone
   const coneGeo=new THREE.ConeGeometry(6.5,28,22,1,true);
   const coneMat=new THREE.MeshBasicMaterial({
     color:0x88ccff,transparent:true,opacity:.035,
@@ -395,7 +373,7 @@ function buildSub(){
   lightCone.position.z=-18;
   g.add(lightCone);
 
-  // Underglow strip
+  // Underglow
   const ugM=new THREE.MeshBasicMaterial({color:0x004466,transparent:true,opacity:.5});
   const ug=new THREE.Mesh(new THREE.BoxGeometry(2.5,.04,8.8),ugM);
   ug.position.y=-1.17; g.add(ug);
@@ -405,7 +383,6 @@ function buildSub(){
 }
 const SUB = buildSub();
 
-// Sub state
 const subPos = new THREE.Vector3(0,0,0);
 const subVel = new THREE.Vector3();
 let subRoll=0, subPitch=0;
@@ -456,12 +433,12 @@ function resetBubble(i){
 }
 for(let i=0;i<BUBBLE_N;i++) resetBubble(i);
 
-// ── LIGHT RAYS (zone 0 only) ──────────────────────────────────
+// ── LIGHT RAYS ──────────────────────────────────────────────
 const lightRays=[];
 const lrMat=new THREE.MeshBasicMaterial({color:0x88ccff,transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false});
 for(let i=0;i<6;i++){
   const lr=new THREE.Mesh(new THREE.PlaneGeometry(1.5+Math.random()*1.2,45),lrMat.clone());
-  lr.position.set((Math.random()-.5)*22, 10, subPos.z-10-Math.random()*40);
+  lr.position.set((Math.random()-.5)*22, 10, -10-Math.random()*40);
   lr.rotation.x=Math.PI/2-.12;
   lr.rotation.z=(Math.random()-.5)*.35;
   scene.add(lr);
@@ -470,24 +447,19 @@ for(let i=0;i<6;i++){
 
 // ── CREATURE FACTORIES ────────────────────────────────────────
 
-/* ── Jellyfish ── */
 function mkJellyfish(zone){
   const size=(0.9+zone*.8)*(0.7+Math.random()*.5);
   const g=new THREE.Group();
   const palettes=[0x44ffcc,0x3388ff,0xaa55ff,0xff44aa,0xff4433];
-  const col=palettes[zone]||0x44ffcc;
+  const col=palettes[Math.min(zone,4)];
   const mat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.55,side:THREE.DoubleSide});
   const iMat=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.8,side:THREE.DoubleSide});
 
-  // Bell
   const bell=new THREE.Mesh(new THREE.SphereGeometry(size,14,8,0,Math.PI*2,0,Math.PI*.52),mat);
   bell.rotation.x=Math.PI; g.add(bell);
-
-  // Inner bell
   const iBell=new THREE.Mesh(new THREE.SphereGeometry(size*.62,10,6,0,Math.PI*2,0,Math.PI*.5),iMat);
   iBell.rotation.x=Math.PI; g.add(iBell);
 
-  // Oral arms
   const nArms=6+zone*2;
   for(let i=0;i<nArms;i++){
     const ang=(i/nArms)*Math.PI*2;
@@ -498,8 +470,8 @@ function mkJellyfish(zone){
       new THREE.Vector3(r*.7*Math.cos(ang+.4),-len*.5,r*.7*Math.sin(ang+.4)),
       new THREE.Vector3(r*.4*Math.cos(ang+.8),-len,r*.4*Math.sin(ang+.8)),
     ];
-    const tGeo=new THREE.BufferGeometry().setFromPoints(pts);
-    g.add(new THREE.Line(tGeo,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.35})));
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.35})));
   }
 
   const ptLight=new THREE.PointLight(col,2.5,size*7);
@@ -519,30 +491,24 @@ function mkJellyfish(zone){
   };
 }
 
-/* ── Anglerfish ── */
 function mkAnglerfish(zone){
   const size=1.4+(zone-1)*.7+Math.random()*.4;
   const g=new THREE.Group();
   const bM=new THREE.MeshLambertMaterial({color:0x170800,emissive:0x040200});
   const eM=new THREE.MeshBasicMaterial({color:0xffee00});
-  const lM=new THREE.MeshBasicMaterial({color:0x88ff44});
 
-  // Body
   const body=new THREE.Mesh(new THREE.SphereGeometry(size,12,8),bM);
   body.scale.set(1.45,.88,1.1); g.add(body);
 
-  // Lower jaw
   const jaw=new THREE.Mesh(new THREE.BoxGeometry(size*1.6,size*.38,size*.58),bM);
   jaw.position.set(0,-size*.72,size*.28); g.add(jaw);
 
-  // Teeth
   for(let i=0;i<7;i++){
     const tooth=new THREE.Mesh(new THREE.ConeGeometry(.07,.32,5),
       new THREE.MeshBasicMaterial({color:0xeedc99}));
     tooth.position.set((i-3)*.24,-size*.55,size*.52);
     tooth.rotation.x=Math.PI; g.add(tooth);
   }
-  // Upper teeth
   for(let i=0;i<5;i++){
     const tooth=new THREE.Mesh(new THREE.ConeGeometry(.06,.28,5),
       new THREE.MeshBasicMaterial({color:0xddcc88}));
@@ -550,7 +516,6 @@ function mkAnglerfish(zone){
     g.add(tooth);
   }
 
-  // Eyes
   for(const ex of[-size*.52,size*.52]){
     const eye=new THREE.Mesh(new THREE.SphereGeometry(size*.24,8,6),eM);
     eye.position.set(ex,size*.22,size*.68); g.add(eye);
@@ -559,7 +524,6 @@ function mkAnglerfish(zone){
     pupil.position.set(ex,size*.22,size*.88); g.add(pupil);
   }
 
-  // Bioluminescent pattern on body
   for(let i=0;i<8;i++){
     const spot=new THREE.Mesh(new THREE.SphereGeometry(.07,5,4),
       new THREE.MeshBasicMaterial({color:0x88ff44,transparent:true,opacity:.7}));
@@ -567,7 +531,6 @@ function mkAnglerfish(zone){
     g.add(spot);
   }
 
-  // Lure stalk (bezier-ish)
   const lurePts=[
     new THREE.Vector3(0,size*.9,size*.3),
     new THREE.Vector3(size*.2,size*1.5,size*.7),
@@ -576,7 +539,7 @@ function mkAnglerfish(zone){
   g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(lurePts),
     new THREE.LineBasicMaterial({color:0x225522})));
 
-  // Lure bulb
+  const lM=new THREE.MeshBasicMaterial({color:0x88ff44});
   const lureBulb=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),lM);
   lureBulb.position.set(size*.4,size*1.9,size*1.05); g.add(lureBulb);
 
@@ -584,7 +547,7 @@ function mkAnglerfish(zone){
   lureLight.position.copy(lureBulb.position); g.add(lureLight);
 
   return {
-    group:g,radius:size*1.35,jaw,lureBulb,lureLight,
+    group:g,radius:size*1.35,jaw,lureBulb,lureLight,size,
     update(t){
       lureBulb.position.x=size*.4+Math.sin(t*1.3)*.45;
       lureBulb.position.y=size*1.9+Math.cos(t*.9)*.35;
@@ -595,29 +558,23 @@ function mkAnglerfish(zone){
   };
 }
 
-/* ── Giant Squid ── */
 function mkSquid(zone){
   const size=1.6+zone*.65+Math.random()*.7;
   const g=new THREE.Group();
   const bM=new THREE.MeshLambertMaterial({color:0x550018,emissive:0x0d0003});
-  const aM=new THREE.MeshBasicMaterial({color:0xff3355,transparent:true,opacity:.75});
 
-  // Mantle
   const mantle=new THREE.Mesh(new THREE.ConeGeometry(size*.62,size*2.6,11),bM);
   mantle.rotation.x=Math.PI/2; g.add(mantle);
 
-  // Head
   const head=new THREE.Mesh(new THREE.SphereGeometry(size*.68,11,8),bM);
   head.position.z=size*1.45; g.add(head);
 
-  // Lateral fins
   for(const s of[-1,1]){
     const fin=new THREE.Mesh(new THREE.ConeGeometry(size*.5,size*.9,5),bM);
     fin.position.set(s*size*.5,0,-size*.8);
     fin.rotation.z=s*1.0; g.add(fin);
   }
 
-  // Eyes
   const eyeLight=new THREE.PointLight(0xff7744,2.0,size*5);
   eyeLight.position.set(0,0,size*1.5); g.add(eyeLight);
   for(const ex of[-size*.42,size*.42]){
@@ -629,7 +586,6 @@ function mkSquid(zone){
     pupil.position.set(ex,size*.18,size*1.78); g.add(pupil);
   }
 
-  // 8 arms + 2 long tentacles
   const tentData=[];
   for(let i=0;i<10;i++){
     const isLong=i<2;
@@ -653,10 +609,10 @@ function mkSquid(zone){
     tentData.push({line:tLine,pts,ang,len,phase:Math.random()*Math.PI*2});
   }
 
-  // Bio spots
   for(let i=0;i<14;i++){
-    const sp=new THREE.Mesh(new THREE.CircleGeometry(.07,5),aM);
-    sp.position.set((Math.random()-.5)*size*1.2,(Math.random()-.5)*size,.z=(Math.random()-.5)*size*2.4);
+    const sp=new THREE.Mesh(new THREE.CircleGeometry(.07,5),
+      new THREE.MeshBasicMaterial({color:0xff3355,transparent:true,opacity:.75}));
+    sp.position.set((Math.random()-.5)*size*1.2,(Math.random()-.5)*size,(Math.random()-.5)*size*2.4);
     g.add(sp);
   }
 
@@ -677,7 +633,6 @@ function mkSquid(zone){
   };
 }
 
-/* ── Sea Serpent ── */
 function mkSerpent(zone){
   const segs=12+zone*4;
   const segSz=.55+zone*.28+Math.random()*.2;
@@ -698,7 +653,6 @@ function mkSerpent(zone){
     }
   }
 
-  // Head details
   for(const ex of[-segSz*.6,segSz*.6]){
     const eye=new THREE.Mesh(new THREE.SphereGeometry(.17,7,5),
       new THREE.MeshBasicMaterial({color:0x00ffcc}));
@@ -720,56 +674,47 @@ function mkSerpent(zone){
   };
 }
 
-/* ── Leviathan (zone 4) ── */
 function mkLeviathan(){
   const g=new THREE.Group();
 
-  // Massive body outline (barely visible)
   const bodyMat=new THREE.MeshBasicMaterial({color:0x050003,transparent:true,opacity:.22});
   const body=new THREE.Mesh(new THREE.SphereGeometry(22,12,8),bodyMat);
   body.scale.set(2.8,.9,1.4); body.position.z=10; g.add(body);
 
-  // Subtle fin silhouettes
   for(const s of[-1,1]){
     const fin=new THREE.Mesh(new THREE.ConeGeometry(8,20,5),bodyMat);
     fin.position.set(s*24,-5,8);
     fin.rotation.z=s*.6; g.add(fin);
   }
 
-  // MASSIVE glowing eyes
+  const eyeLights=[];
   for(const ex of[-9.5,9.5]){
     const eyeGlow=new THREE.Mesh(new THREE.SphereGeometry(4.5,12,8),
       new THREE.MeshBasicMaterial({color:0xff1100,transparent:true,opacity:.12}));
     eyeGlow.position.set(ex,0,0); g.add(eyeGlow);
-
     const eyeMid=new THREE.Mesh(new THREE.SphereGeometry(3.0,12,8),
       new THREE.MeshBasicMaterial({color:0xff3300,transparent:true,opacity:.35}));
     eyeMid.position.set(ex,0,0); g.add(eyeMid);
-
     const eyeCore=new THREE.Mesh(new THREE.SphereGeometry(1.8,10,8),
       new THREE.MeshBasicMaterial({color:0xff6600}));
     eyeCore.position.set(ex,0,0); g.add(eyeCore);
-
     const pupil=new THREE.Mesh(new THREE.SphereGeometry(.9,8,6),
       new THREE.MeshBasicMaterial({color:0x110000}));
     pupil.position.set(ex,0,1.75); g.add(pupil);
-
     const eL=new THREE.PointLight(0xff2200,6.0,28);
     eL.position.set(ex,0,0); g.add(eL);
+    eyeLights.push(eL);
   }
 
   return {
-    group:g,radius:14,
+    group:g,radius:14,eyeLights,
     update(t){
-      g.children.forEach(c=>{
-        if(c.isLight) c.intensity=5.5+Math.sin(t*.75)*2.0;
-      });
+      eyeLights.forEach(eL=>{ eL.intensity=5.5+Math.sin(t*.75)*2.0; });
       g.rotation.z=Math.sin(t*.18)*.06;
     }
   };
 }
 
-/* ── Rock Formation ── */
 function mkRock(zone){
   const g=new THREE.Group();
   const rM=new THREE.MeshLambertMaterial({color:0x0d101e,emissive:0x01010a});
@@ -796,7 +741,6 @@ function mkRock(zone){
   return {group:g,radius:maxR+1.8,isRock:true,update(){}};
 }
 
-/* ── Relic Orb (pickup) ── */
 function mkOrb(){
   const g=new THREE.Group();
   const core=new THREE.Mesh(new THREE.SphereGeometry(.65,10,8),
@@ -808,16 +752,13 @@ function mkOrb(){
   const outer=new THREE.Mesh(new THREE.SphereGeometry(1.2,10,8),
     new THREE.MeshBasicMaterial({color:0x007788,transparent:true,opacity:.18}));
   g.add(outer);
-
-  // Inner spinning ring
   const ring=new THREE.Mesh(new THREE.TorusGeometry(.72,.06,6,16),
     new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7}));
   g.add(ring);
-
   const oL=new THREE.PointLight(0x00ffee,4.0,10);
   g.add(oL);
   return {
-    group:g,radius:1.3,isOrb:true,ring,oL,
+    group:g,radius:1.3,isOrb:true,ring,oL,core,
     update(t){
       g.rotation.y+=.025;
       ring.rotation.z=t*2;
@@ -836,7 +777,7 @@ let gameTime=0, descentSpeed=BASE_DESCENT;
 let bestDepth=0, shake=0, grace=0;
 let currentZone=0, lastZone=-1;
 let milestoneAt=0;
-const entities=[]; // active creatures / rocks / orbs
+const entities=[];
 let spawnTimer=3.5, orbTimer=9.0;
 let camX=0, camY=CAM_UP, camZ=CAM_BACK;
 
@@ -845,11 +786,12 @@ const _ambTgt  = new THREE.Color();
 
 // ── INPUT ─────────────────────────────────────────────────────
 const K={};
-document.addEventListener('keydown',e=>{ K[e.code]=true;
-  if(e.code==='Escape'&&gState==='playing') paused=!paused; });
+document.addEventListener('keydown',e=>{
+  K[e.code]=true;
+  if(e.code==='Escape'&&gState==='playing') paused=!paused;
+});
 document.addEventListener('keyup',e=>{ K[e.code]=false; });
 
-// Touch
 let tSX=null, tSY=null;
 document.addEventListener('touchstart',e=>{
   tSX=e.touches[0].clientX; tSY=e.touches[0].clientY;
@@ -866,7 +808,6 @@ document.addEventListener('touchend',()=>{ tSX=null; tSY=null; },{passive:true})
 
 // ── SPAWN ─────────────────────────────────────────────────────
 const CREATURE_WEIGHTS=[
-  // zone:   0  1  2  3  4
   {fn:mkJellyfish,  w:[5,4,3,2,1]},
   {fn:mkAnglerfish, w:[0,3,4,4,3]},
   {fn:mkSquid,      w:[0,2,4,5,4]},
@@ -877,6 +818,7 @@ const CREATURE_WEIGHTS=[
 function pickCreature(z){
   const pool=CREATURE_WEIGHTS.map(c=>c.w[Math.min(z,4)]||0);
   const total=pool.reduce((a,b)=>a+b,0);
+  if(total===0) return mkJellyfish;
   let r=Math.random()*total;
   for(let i=0;i<pool.length;i++){
     r-=pool[i]; if(r<=0) return CREATURE_WEIGHTS[i].fn;
@@ -890,36 +832,21 @@ function spawnCreature(){
   const ent=fn(z);
   scene.add(ent.group);
 
-  // Position
   const isLev=(fn===mkLeviathan);
   const spawnAhead=70+Math.random()*35;
   const spawnZ=subPos.z-spawnAhead;
 
   if(isLev){
-    ent.group.position.set(
-      (Math.random()-.5)*10,
-      (Math.random()-.5)*8,
-      spawnZ
-    );
-    // Leviathan doesn't move much
+    ent.group.position.set((Math.random()-.5)*10,(Math.random()-.5)*8,spawnZ);
     ent.vx=0; ent.vz=0;
   } else {
-    // Some creatures sweep across, some drift
     const sweeper=Math.random()>.45;
     if(sweeper){
       const side=Math.random()>.5?1:-1;
-      ent.group.position.set(
-        side*(BOUNDS_X+ent.radius*2),
-        subPos.y+(Math.random()-.5)*10,
-        spawnZ
-      );
+      ent.group.position.set(side*(BOUNDS_X+ent.radius*2),subPos.y+(Math.random()-.5)*10,spawnZ);
       ent.vx=-side*(3+Math.random()*4+z);
     } else {
-      ent.group.position.set(
-        (Math.random()-.5)*22,
-        subPos.y+(Math.random()-.5)*12,
-        spawnZ
-      );
+      ent.group.position.set((Math.random()-.5)*22,subPos.y+(Math.random()-.5)*12,spawnZ);
       ent.vx=(Math.random()-.5)*2;
     }
     ent.vz=0;
@@ -964,13 +891,12 @@ function handleZoneChange(z){
     void w.offsetWidth;
     w.className='show';
   }
-  // Update particle colors
   const palettes=[
-    [.05,.55,.75], // zone0 cyan
-    [.1,.35,.7],   // zone1 blue
-    [.4,.1,.75],   // zone2 purple
-    [.7,.05,.4],   // zone3 pink
-    [.4,.0,.0],    // zone4 red
+    [.05,.55,.75],
+    [.1,.35,.7],
+    [.4,.1,.75],
+    [.7,.05,.4],
+    [.4,.0,.0],
   ];
   const pal=palettes[Math.min(z,4)];
   for(let i=0;i<PLANKTON_N;i++){
@@ -984,14 +910,19 @@ function handleZoneChange(z){
 // ── HUD ───────────────────────────────────────────────────────
 const elDepth   = document.getElementById('v-depth');
 const elSpeed   = document.getElementById('v-speed');
+const elUnit    = document.getElementById('v-unit');
 const elPbar    = document.getElementById('pbar');
 const elPlbl    = document.getElementById('plbl');
 const elPoverlay= document.getElementById('pressure-overlay');
 
 function updateHUD(){
-  elDepth.textContent = depth>=1000?
-    (depth/1000).toFixed(1)+'k': Math.floor(depth);
-  document.querySelector('.hunit').textContent = depth>=1000?'km':'m';
+  if(depth>=1000){
+    elDepth.textContent = (depth/1000).toFixed(2);
+    elUnit.textContent = 'km';
+  } else {
+    elDepth.textContent = Math.floor(depth);
+    elUnit.textContent = 'm';
+  }
   elSpeed.textContent = Math.floor(descentSpeed*3.5);
 
   const pPct = Math.min(pressure,1)*100;
@@ -1011,12 +942,10 @@ function updateHUD(){
     elPlbl.style.color='rgba(255,80,0,.7)';
   }
 
-  // Pressure overlay vignette
   const alpha=Math.max(0,(pressure-.25)/.75);
   const r=Math.floor(180*alpha), gr=Math.floor(20*alpha);
-  elPoverlay.style.background=`radial-gradient(ellipse 60% 60% at 50% 50%, transparent 25%, rgba(${r},${gr},0,${alpha*.72}) 100%)`;
+  elPoverlay.style.background=`radial-gradient(ellipse 60% 60% at 50% 50%, transparent 25%, rgba(${r},${gr},0,${(alpha*.72).toFixed(3)}) 100%)`;
 
-  // Hull
   for(let i=0;i<3;i++){
     document.getElementById('h'+i).className='hull-pip'+(i>=hull?' empty':'');
   }
@@ -1028,16 +957,16 @@ function doHit(){
   hull--;
   pressure=Math.min(pressure+.25,.9);
   grace=2.2; shake=.55;
+  updateHUD();
   if(hull<=0) gameOver();
-  else updateHUD();
 }
 
 function doOrbCollect(ent){
   pressure=Math.max(0,pressure-.28);
+  updateHUD();
   scene.remove(ent.group);
   const idx=entities.indexOf(ent);
   if(idx>=0) entities.splice(idx,1);
-  // Visual flash
   document.body.style.boxShadow='inset 0 0 80px rgba(0,255,238,.4)';
   setTimeout(()=>{ document.body.style.boxShadow=''; },300);
 }
@@ -1054,16 +983,22 @@ function gameOver(){
 }
 
 function startGame(){
-  // Reset
-  entities.forEach(e=>scene.remove(e.group));
+  // Clean up old entities
+  entities.forEach(e=>{ if(e.group) scene.remove(e.group); });
   entities.length=0;
-  subPos.set(0,0,0); subVel.set(0,0,0);
+
+  subPos.set(0,0,0);
+  subVel.set(0,0,0);
+  SUB.group.position.set(0,0,0);
+  SUB.group.rotation.set(0,0,0);
+
   hull=3; pressure=0; depth=0;
   gameTime=0; descentSpeed=BASE_DESCENT;
   grace=0; shake=0; currentZone=0; lastZone=-1;
   spawnTimer=3.5; orbTimer=9.0;
   camX=0; camY=CAM_UP; camZ=CAM_BACK;
   milestoneAt=0;
+
   elPoverlay.style.background='';
   document.getElementById('zone-small').textContent='SUNLIT ZONE';
   scene.fog.color.set(ZONES[0].fogColor);
@@ -1075,6 +1010,11 @@ function startGame(){
   document.getElementById('sc-start').classList.add('hide');
   document.getElementById('sc-over').classList.add('hide');
   document.getElementById('zone-banner').className='';
+  document.getElementById('warning').className='';
+
+  // Reset bubble positions
+  for(let i=0;i<BUBBLE_N;i++) resetBubble(i);
+
   clock.start();
   gState='playing';
   updateHUD();
@@ -1100,7 +1040,10 @@ function loop(now){
   const dt=Math.min((now-prevT)*.001,.055);
   prevT=now;
 
-  if(gState!=='playing'||paused){ renderer.render(scene,camera); return; }
+  if(gState!=='playing'||paused){
+    renderer.render(scene,camera);
+    return;
+  }
 
   globalT+=dt;
   gameTime+=dt;
@@ -1108,7 +1051,7 @@ function loop(now){
   // ── Descent ──
   descentSpeed=Math.min(BASE_DESCENT+gameTime*.075, MAX_DESCENT);
   subPos.z -= descentSpeed*dt;
-  depth = -subPos.z * 10; // 10m per unit
+  depth = -subPos.z * 10;
 
   // ── Input ──
   if(K['ArrowLeft']||K['KeyA'])  subVel.x-=LATERAL_SPD*dt;
@@ -1116,22 +1059,20 @@ function loop(now){
   if(K['ArrowUp']||K['KeyW'])    subVel.y+=VERTICAL_SPD*dt;
   if(K['ArrowDown']||K['KeyS'])  subVel.y-=VERTICAL_SPD*dt;
 
-  // Apply velocity + friction + bounds
   subVel.x*=.88; subVel.y*=.88;
   subPos.x=Math.max(-BOUNDS_X,Math.min(BOUNDS_X, subPos.x+subVel.x*dt));
   subPos.y=Math.max(-BOUNDS_Y,Math.min(BOUNDS_Y, subPos.y+subVel.y*dt));
 
   // ── Sub model ──
   SUB.group.position.copy(subPos);
-  // Banking / pitching
   subRoll+=(subVel.x*-.042-subRoll)*.1;
   subPitch+=(subVel.y*.035-subPitch)*.1;
   SUB.group.rotation.z=subRoll;
   SUB.group.rotation.x=subPitch;
-  // Propeller spin
-  SUB.propGroup.position.set(subPos.x,subPos.y,subPos.z+4.7);
+
+  // FIX: propGroup is a child of SUB.group, just spin it in place
   SUB.propGroup.rotation.z+=dt*(8+descentSpeed*.35);
-  SUB.propGroup.rotation.x=subPitch;
+
   // Searchlight
   headSpot.position.copy(subPos);
   headSpot.target.position.set(subPos.x,subPos.y,subPos.z-35);
@@ -1160,7 +1101,7 @@ function loop(now){
   }
   bblAttr.needsUpdate=true;
 
-  // ── Light rays (zone 0 only) ──
+  // ── Light rays ──
   const lrVisible=currentZone===0;
   lightRays.forEach(lr=>{
     lr.mesh.visible=lrVisible;
@@ -1173,13 +1114,13 @@ function loop(now){
 
   // ── Zone ──
   let newZone=0;
-  for(let i=ZONE_Z.length-1;i>=0;i--)
+  for(let i=ZONE_Z.length-1;i>=0;i--){
     if(subPos.z<=ZONE_Z[i]){ newZone=i; break; }
+  }
   if(newZone!==currentZone){
     currentZone=newZone;
     handleZoneChange(currentZone);
   }
-  // Lerp fog / ambient
   _fogTgt.copy(ZONES[currentZone].fogColor);
   _ambTgt.copy(ZONES[currentZone].ambCol);
   scene.fog.color.lerp(_fogTgt,.015);
@@ -1202,18 +1143,18 @@ function loop(now){
     orbTimer=8+Math.random()*7;
   }
 
-  // ── Update entities ──
+  // ── Update & collision ──
   for(let i=entities.length-1;i>=0;i--){
     const e=entities[i];
-    e.update&&e.update(globalT,dt);
+    if(e.update) e.update(globalT,dt);
     if(!e.isOrb&&!e.isRock) e.group.position.x+=(e.vx||0)*dt;
 
-    // Remove if behind sub
     if(e.group.position.z>subPos.z+30){
-      scene.remove(e.group); entities.splice(i,1); continue;
+      scene.remove(e.group);
+      entities.splice(i,1);
+      continue;
     }
 
-    // Collision
     const dx=e.group.position.x-subPos.x;
     const dy=e.group.position.y-subPos.y;
     const dz=e.group.position.z-subPos.z;
@@ -1221,8 +1162,10 @@ function loop(now){
     const cr=SUB_RADIUS+e.radius;
     if(dist2<cr*cr){
       if(e.isOrb){
-        doOrbCollect(e); i--;
-      } else if(grace<=0){
+        doOrbCollect(e);
+        // Don't decrement i here, doOrbCollect removes it
+        continue;
+      } else {
         doHit();
       }
     }
@@ -1231,12 +1174,14 @@ function loop(now){
   // ── Pressure ──
   pressure+=ZONES[currentZone].pRate*dt;
   if(pressure>=1.0){
-    hull--; pressure=.58; shake=.7;
+    hull--;
+    pressure=.58;
+    shake=.7;
     updateHUD();
     if(hull<=0){ gameOver(); return; }
   }
 
-  // ── Grace / Shake ──
+  // ── Grace & Shake ──
   if(grace>0) grace-=dt;
 
   // ── Camera ──
@@ -1254,25 +1199,23 @@ function loop(now){
   camera.lookAt(subPos.x*.28, subPos.y*.28, subPos.z-9);
   if(shake>0){ shake*=.82; if(shake<.01) shake=0; }
 
-  // ── HUD ──
   updateHUD();
   checkMilestone();
-
   renderer.render(scene,camera);
 }
 
-// ── BUTTONS ───────────────────────────────────────────────────
-document.getElementById('btn-start').onclick  = startGame;
-document.getElementById('btn-retry').onclick  = startGame;
+// ── BUTTONS ──────────────────────────────────────────────────
+document.getElementById('btn-start').addEventListener('click', startGame);
+document.getElementById('btn-retry').addEventListener('click', startGame);
 
-// ── RESIZE ────────────────────────────────────────────────────
+// ── RESIZE ───────────────────────────────────────────────────
 window.addEventListener('resize',()=>{
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
 });
 
-// ── KICK OFF ──────────────────────────────────────────────────
+// ── KICK OFF ─────────────────────────────────────────────────
 requestAnimationFrame(loop);
 </script>
 </body>
